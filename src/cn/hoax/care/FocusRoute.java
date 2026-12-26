@@ -3,7 +3,7 @@ package cn.hoax.care;
 /** Focus graph for the dashboard. ListView still handles scrolling and recycling. */
 final class FocusRoute {
     static final int REFRESH=0, QUICK=1, EXIT=2, RAM=3, DISK=4, TAB=5, FILTER=8,
-            LIST=9, CANCEL=10, REVIEW=11, COUNT=12;
+            LIST=9, CANCEL=10, REVIEW=11, ABOUT=12, COUNT=13;
     static final int LEFT=0, RIGHT=1, UP=2, DOWN=3;
     static final int NATIVE_SCROLL=-1, CONTEXT=-2;
 
@@ -12,7 +12,12 @@ final class FocusRoute {
         int active=TAB+tab;
         int below=filtering?FILTER:rows>0?LIST:active;
         switch(node) {
+            case ABOUT:
+                if(direction==RIGHT)return REFRESH;
+                if(direction==DOWN)return RAM;
+                break;
             case REFRESH:case QUICK:case EXIT:
+                if(direction==LEFT && node==REFRESH)return ABOUT;
                 if(direction==LEFT && node>REFRESH)return selected?REFRESH:node-1;
                 if(direction==RIGHT && node<EXIT)return selected?EXIT:node+1;
                 if(direction==DOWN)return wide?active:RAM;

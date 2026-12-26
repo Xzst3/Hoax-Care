@@ -5,7 +5,7 @@
 <h1 align="center">Hoax Care</h1>
 <p align="center">给老车机、电视和手机的轻量清理工具</p>
 <p align="center">
-  <a href="https://github.com/Xzst3/Hoax-Care/releases/download/v1.0.0/Hoax-Care-v1.0.0.apk"><strong>下载 v1.0.0 APK</strong></a>
+  <a href="https://github.com/Xzst3/Hoax-Care/releases/download/v1.0.1/Hoax-Care-v1.0.1.apk"><strong>下载 v1.0.1 APK</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/Xzst3/Hoax-Care/releases/latest">最新版本</a>
   &nbsp; · &nbsp; <a href="#电视遥控器">遥控器操作</a>
   &nbsp; · &nbsp; <a href="#扫描范围">扫描范围</a>
@@ -18,6 +18,10 @@ Hoax Care 把后台任务、垃圾扫描和应用管理放在同一个界面。�
 - **独立安装**　可与 [NiSA 车机桌面及 Hoax 播放页](https://github.com/Xzst3/NiSA-Launcher) 搭配，也可单独使用。
 
 > 第一次使用可以先打开「垃圾扫描」查看清单。只打开应用或刷新不会删除文件。触屏点「一键清理」会直接处理符合条件的旧缓存和空闲后台，长按可预览范围。手动删除的文件无法恢复。车机请在停车后操作。
+
+## 关于 Hoax Care
+
+在任意页面点左上角的应用图标或名称，即可查看 Hoax Care 当前安装的版本号和构建号。使用遥控器时，将焦点移到「刷新」，按左键选中「关于 Hoax Care」，再按确定。按确定或返回可关闭窗口，原来的页面和勾选会保留。
 
 ## 电视遥控器
 
@@ -92,7 +96,7 @@ Windows 上使用 JDK 17、Android SDK Platform 19 和 Build Tools 30.0.3。将 
 
 可选安装 Platform 18，或设置 `ANDROID_18_JAR` 指向对应的 `android.jar`。构建时会额外检查 Android 4.3 的资源链接及 Java 编译。需要使用本地环境脚本时，显式设置 `HOAX_CARE_ENV` 为可信脚本的路径。
 
-脚本会运行清理规则、任务保护、横竖屏布局及遥控器导航测试，生成 `build\Hoax-Care-v1.0.0-debug.apk` 并检查签名和对齐。首次本地构建会生成项目专用的 `debug.keystore`。自己编译的包与 GitHub 发布包签名不同，不能直接互相覆盖。请自行保管密钥。
+脚本会运行清理规则、任务保护、横竖屏布局及遥控器导航测试，生成 `build\Hoax-Care-v1.0.1-debug.apk` 并检查签名和对齐。首次本地构建会生成项目专用的 `debug.keystore`。自己编译的包与 GitHub 发布包签名不同，不能直接互相覆盖。请自行保管密钥。
 
 维护者使用已有项目签名运行 `build.cmd -Release` 生成发布包。发布构建在本地签名文件缺失时会停止。
 

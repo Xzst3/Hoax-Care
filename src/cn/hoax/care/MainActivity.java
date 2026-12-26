@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -53,8 +55,7 @@ public final class MainActivity extends Activity {
     private Device device;
     private Overview ram, disk;
     private TaskList list;
-    private static final String CLEAN_HINT="一键清理旧缓存和可回收后台";
-    private TextView subtitle, emptyText, proceed, headerHint;
+    private TextView subtitle, emptyText, proceed, headerVersion;
     private LinearLayout actions, refresh;
     private Dialog confirm;
     private final TextView[] chips=new TextView[3];
@@ -329,32 +330,40 @@ public final class MainActivity extends Activity {
         int exitWidth=screenW>=535?82:buttonHeight;
         int buttonGap=narrow?6:10;
         int quickWidth=narrow?82:screenW<415?96:114;
+        LinearLayout about=box(true);
+        about.setBaselineAligned(false);
+        about.setGravity(Gravity.CENTER_VERTICAL);
+        about.setPadding(dp(5),0,dp(5),0);
+        about.setBackground(button(Color.TRANSPARENT,PALE,14));
+        about.setContentDescription("关于 Hoax Care");
+        bind(about,new Runnable() { @Override public void run() { showAbout(); } });
+        LayoutParams titleBox=new LayoutParams(AUTO,dp(buttonHeight+2));
+        titleBox.leftMargin=-dp(5);
+        header.addView(about,titleBox);
         ImageView symbol=new ImageView(this);
         symbol.setImageResource(R.drawable.ic_care);
         symbol.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int iconSide=dp(compact?31:36);
         LayoutParams iconBox=new LayoutParams(iconSide,iconSide);
         iconBox.rightMargin=dp(narrow?7:9);
-        header.addView(symbol,iconBox);
+        about.addView(symbol,iconBox);
         TextView name=text("Hoax Care",narrow?17:compact?22:25,INK,true);
         name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
-        LayoutParams nameBox=new LayoutParams(0,AUTO,1);
-        nameBox.rightMargin=dp(narrow?4:8);
-        header.addView(name,nameBox);
-        int room=dp(screenW)-2*edge-iconSide-iconBox.rightMargin-nameBox.rightMargin
-                -dp(refreshWidth)-2*dp(buttonGap)-dp(quickWidth)-dp(exitWidth)-dp(2);
+        int room=dp(screenW)-2*edge-iconSide-iconBox.rightMargin-dp(narrow?6:10)
+                -dp(refreshWidth)-2*dp(buttonGap)-dp(quickWidth)-dp(exitWidth);
         if (room<dp(78)) name.setText(room<dp(32)?"":"Care");
         float natural=name.getPaint().measureText(name.getText().toString());
-        if (room>0 && room<natural) {
+        if (room>0 && room<natural)
             name.setTextSize(TypedValue.COMPLEX_UNIT_PX,name.getTextSize()*room/natural);
-        } else if (screenW>=650) {
-            TextView hint=text(CLEAN_HINT,13,GRAY,false);
-            if (room>=natural+hint.getPaint().measureText(hint.getText().toString())+dp(14)) {
-                headerHint=hint;
-                header.addView(hint);
-                gap(header,14,true);
-            }
+        about.addView(name,new LayoutParams(AUTO,AUTO));
+        if (room>=natural+dp(26)) {
+            gap(about,7,true);
+            about.addView(new Mark(this,Mark.INFO),new LayoutParams(dp(18),dp(18)));
         }
+        headerVersion=text("",13,GRAY,false);
+        headerVersion.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        headerVersion.setPadding(0,0,dp(14),0);
+        header.addView(headerVersion,grow(true));
         refresh=box(true);
         refresh.setBaselineAligned(false);
         refresh.setGravity(Gravity.CENTER);
@@ -490,7 +499,7 @@ public final class MainActivity extends Activity {
         actions.setVisibility(View.GONE);
         panel.addView(actions,new LayoutParams(MATCH,dp(geometry.actionsHeight)));
         nodes=new View[]{refresh,quick,exit,ram,disk,chips[0],chips[1],chips[2],
-                subtitle,list,clear,proceed};
+                subtitle,list,clear,proceed,about};
         return root;
     }
 
@@ -542,7 +551,7 @@ public final class MainActivity extends Activity {
         clearSelection();
         emptyText.setText("正在读取…");
         subtitle.setTextColor(GRAY);
-        if(headerHint!=null && tab!=Device.APPS)headerHint.setText(CLEAN_HINT);
+        if(tab!=Device.APPS)headerVersion.setText("");
         if(tab==Device.FILES)subtitle.setText("正在分类扫描…");
         else updateHint();
         reading=animate && tab==Device.FILES;
@@ -582,8 +591,10 @@ public final class MainActivity extends Activity {
                 return;
             }
             if (tab==Device.TASKS && result.warning!=null) subtitle.setText(result.warning);
-            if (page==Device.APPS && headerHint!=null && result.careVersion!=null)
-                headerHint.setText(result.careVersion);
+            if (page==Device.APPS && screenW>=650 && result.careVersion!=null &&
+                    headerVersion.getPaint().measureText(result.careVersion)<=
+                            headerVersion.getWidth()-headerVersion.getPaddingRight())
+                headerVersion.setText(result.careVersion);
             items.rows.addAll(result.rows);
             items.notifyDataSetChanged();
             list.setSelection(0);
@@ -612,7 +623,35 @@ public final class MainActivity extends Activity {
         list.setSelection(0);
     }
 
-    private LinearLayout menu(String title,String note) {
+    private void showAbout() {
+        if (!visible || applying || reading || (confirm!=null && confirm.isShowing())) return;
+        String version="暂时无法读取版本";
+        try {
+            PackageInfo pkg=getPackageManager().getPackageInfo(getPackageName(),0);
+            version=new AppVersion(pkg.versionName,pkg.versionCode).detail;
+        } catch (PackageManager.NameNotFoundException ignored) {
+        } catch (RuntimeException ignored) {}
+        LinearLayout panel=menuPanel();
+        panel.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView logo=new ImageView(this);
+        logo.setImageResource(R.drawable.ic_care);
+        int side=dp(compact?40:58);
+        panel.addView(logo,new LayoutParams(side,side));
+        gap(panel,compact?6:12,false);
+        TextView name=text("Hoax Care",compact?20:24,INK,true);
+        name.setGravity(Gravity.CENTER);
+        panel.addView(name,new LayoutParams(MATCH,AUTO));
+        gap(panel,5,false);
+        TextView info=text(version,compact?14:16,GRAY,false);
+        paragraph(info);
+        info.setGravity(Gravity.CENTER);
+        panel.addView(info,new LayoutParams(MATCH,AUTO));
+        gap(panel,compact?4:12,false);
+        option(panel,"关闭",true,null);
+        showMenu(panel,328);
+    }
+
+    private LinearLayout menuPanel() {
         confirm=new Dialog(this,android.R.style.Theme_Holo_Light_Dialog_NoActionBar);
         confirm.requestWindowFeature(Window.FEATURE_NO_TITLE);
         confirm.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -621,14 +660,19 @@ public final class MainActivity extends Activity {
         LinearLayout options=box(false);
         int padding=dp(compact?14:20);
         options.setPadding(padding,padding,padding,padding);
+        scroll.addView(options,new FrameLayout.LayoutParams(MATCH,AUTO));
+        confirm.setContentView(scroll);
+        return options;
+    }
+
+    private LinearLayout menu(String title,String note) {
+        LinearLayout options=menuPanel();
         options.addView(text(title,compact?19:21,INK,true),new LayoutParams(MATCH,AUTO));
         gap(options,8,false);
         TextView info=text(note,compact?14:15,GRAY,false);
         paragraph(info);
         options.addView(info,new LayoutParams(MATCH,AUTO));
         gap(options,5,false);
-        scroll.addView(options,new FrameLayout.LayoutParams(MATCH,AUTO));
-        confirm.setContentView(scroll);
         return options;
     }
 
@@ -646,8 +690,12 @@ public final class MainActivity extends Activity {
 
     private void openMenu(LinearLayout options) {
         option(options,"取消",false,null);
+        showMenu(options,416);
+    }
+
+    private void showMenu(LinearLayout options,int width) {
         confirm.show();
-        confirm.getWindow().setLayout(dp(Math.min(screenW-24,416)),AUTO);
+        confirm.getWindow().setLayout(dp(Math.min(screenW-24,width)),AUTO);
         new RemoteDialog(confirm,options,null,remote);
     }
 

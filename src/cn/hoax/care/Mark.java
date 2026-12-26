@@ -9,7 +9,7 @@ import android.view.View;
 
 /** Width-independent symbols for pre-VectorDrawable Android. */
 final class Mark extends View {
-    static final int CHECK=1, BLANK=2, LOCK=3, OPEN=4, REFRESH=5, STACK=6, EXIT=7;
+    static final int CHECK=1, BLANK=2, LOCK=3, OPEN=4, REFRESH=5, STACK=6, EXIT=7, INFO=8;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final Path path = new Path();
@@ -61,6 +61,13 @@ final class Mark extends View {
             c.drawArc(r,-31,305,false,p);
             c.drawLine(19.4f,2.8f,19.4f,8.3f,p);
             c.drawLine(13.8f,8.3f,19.4f,8.3f,p);
+        } else if (mode==INFO) {
+            p.setColor(0xFF637797);
+            c.drawCircle(12,12,9.6f,p);
+            p.setStrokeWidth(2.2f);
+            c.drawLine(12,11.2f,12,16.5f,p);
+            p.setStyle(Paint.Style.FILL);
+            c.drawCircle(12,7.7f,1.3f,p);
         } else if (mode==EXIT) {
             p.setColor(0xFF405375);
             path.rewind();

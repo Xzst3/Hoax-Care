@@ -28,7 +28,12 @@ public final class RemoteChecks {
             if(selection && (count==0||tab==2))continue;
             boolean files=tab==1 && count>0 && !selection;
             boolean[] available={true,!selection,true,true,true,true,true,true,
-                    files,count>0,selection,selection};
+                    files,count>0,selection,selection,true};
+            check(available.length==COUNT);
+            check(next(REFRESH,LEFT,tab,wide,files,selection,0,count)==ABOUT);
+            check(next(ABOUT,RIGHT,tab,wide,files,selection,0,count)==REFRESH);
+            check(next(ABOUT,DOWN,tab,wide,files,selection,0,count)==RAM);
+            check(next(REFRESH,RIGHT,tab,wide,files,selection,0,count)==(selection?EXIT:QUICK));
             for(int start=0;start<COUNT;start++) {
                 if(!available[start])continue;
                 boolean[] seen=new boolean[COUNT];
