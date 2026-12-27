@@ -59,6 +59,10 @@ final class Policy {
         // A localized label can contain the word “车机” even for a normal Poweramp install.
         if (key.startsWith("com.maxmpz.audioplayer ")) return Role.MUSIC;
         if (matches(key,ESSENTIAL_NAMES)) return Role.ESSENTIAL;
+        // ES also ships a media viewer in some builds. Keep system and service locks above.
+        if (key.startsWith("com.estrongs.android.pop ") || key.startsWith("com.estrongs.android.pop.")
+                || key.startsWith("com.estrongs.android.pop_pro ") || key.startsWith("com.estrongs.android.tv.")
+                || key.equals("com.estrongs.android.pop")) return Role.NORMAL;
         if (navigation || matches(key,NAVIGATION_NAMES)) return Role.NAVIGATION;
         if (music || matches(key,MEDIA_NAMES)) return Role.MUSIC;
         return Role.NORMAL;

@@ -92,14 +92,16 @@ public final class MainActivity extends Activity {
         screenW=config.screenWidthDp;
         screenH=config.screenHeightDp;
         television=(config.uiMode&Configuration.UI_MODE_TYPE_MASK)==Configuration.UI_MODE_TYPE_TELEVISION
+                || getPackageManager().hasSystemFeature("android.hardware.type.television")
+                || getPackageManager().hasSystemFeature("android.software.leanback")
                 || !getPackageManager().hasSystemFeature("android.hardware.touchscreen");
         remote=television || config.navigation==Configuration.NAVIGATION_DPAD;
         viewingScale=Dashboard.viewingScale(television,screenW,screenH);
         screenW=Math.round(screenW/viewingScale);
         screenH=Math.round(screenH/viewingScale);
         if(television){
-            safeX=Math.max(0,Math.min(screenW/27,(screenW-360)/2));
-            safeY=Math.max(0,Math.min(screenH/23,(screenH-264)/2));
+            safeX=Dashboard.safeX(screenW);
+            safeY=Dashboard.safeY(screenH);
             screenW-=2*safeX;screenH-=2*safeY;
         }
         tab=saved==null ? Device.TASKS : saved.getInt("tab",Device.TASKS);
@@ -333,13 +335,13 @@ public final class MainActivity extends Activity {
         LinearLayout about=box(true);
         about.setBaselineAligned(false);
         about.setGravity(Gravity.CENTER_VERTICAL);
-        about.setPadding(dp(5),0,dp(5),0);
+        int focusPad=dp(6);
+        about.setPadding(focusPad,0,focusPad,0);
         about.setBackground(button(Color.TRANSPARENT,PALE,14));
         about.setContentDescription("关于 Hoax Care");
         bind(about,new Runnable() { @Override public void run() { showAbout(); } });
-        LayoutParams titleBox=new LayoutParams(AUTO,dp(buttonHeight+2));
-        titleBox.leftMargin=-dp(5);
-        header.addView(about,titleBox);
+        // Keep the entire focus stroke inside the header's clip bounds.
+        header.addView(about,new LayoutParams(AUTO,dp(buttonHeight+2)));
         ImageView symbol=new ImageView(this);
         symbol.setImageResource(R.drawable.ic_care);
         symbol.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -349,9 +351,12 @@ public final class MainActivity extends Activity {
         about.addView(symbol,iconBox);
         TextView name=text("Hoax Care",narrow?17:compact?22:25,INK,true);
         name.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
-        int room=dp(screenW)-2*edge-iconSide-iconBox.rightMargin-dp(narrow?6:10)
+        int room=dp(screenW)-2*edge-iconSide-iconBox.rightMargin-2*focusPad-dp(narrow?1:5)
                 -dp(refreshWidth)-2*dp(buttonGap)-dp(quickWidth)-dp(exitWidth);
-        if (room<dp(78)) name.setText(room<dp(32)?"":"Care");
+        if (room<dp(32)) {
+            name.setText("");
+            iconBox.rightMargin=0;
+        } else if (room<dp(78)) name.setText("Care");
         float natural=name.getPaint().measureText(name.getText().toString());
         if (room>0 && room<natural)
             name.setTextSize(TypedValue.COMPLEX_UNIT_PX,name.getTextSize()*room/natural);

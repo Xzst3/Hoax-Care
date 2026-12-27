@@ -361,9 +361,8 @@ final class Device {
             service("android.view.InputMethod","输入法");
             service("android.net.VpnService","VPN 服务");
             service("android.accessibilityservice.AccessibilityService","无障碍服务");
+            // An audio VIEW handler can be a file manager, share sheet or document viewer.
             protectHandlers(music,new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MUSIC));
-            protectHandlers(music,new Intent(Intent.ACTION_VIEW).setDataAndType(
-                    Uri.parse("file:///storage/sample.mp3"),"audio/mpeg"));
             protectHandlers(navigation,new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MAPS));
             protectHandlers(navigation,new Intent(Intent.ACTION_VIEW,Uri.parse("geo:0,0")));
         }

@@ -9,7 +9,19 @@ final class Dashboard {
 
     // Some 1080p TV boxes report mdpi. Keep a remote-friendly number of rows at a distance.
     static float viewingScale(boolean tv,int width,int height) {
-        return tv?Math.max(1f,Math.min(width/940f,height/530f)):1f;
+        if (!tv || width<=0 || height<=0) return 1f;
+        float normal=Math.max(1f,Math.min(width/940f,height/530f));
+        // Dense, low-resolution TV boxes can report less than 360 dp of usable width.
+        float fit=width>height ? Math.min(width/400f,height/294f) : Math.min(width/320f,height/400f);
+        return Math.min(normal,fit);
+    }
+
+    static int safeX(int width) {
+        return Math.max(0,Math.min(width/20,(width-360)/2));
+    }
+
+    static int safeY(int height) {
+        return Math.max(0,Math.min(height/23,(height-264)/2));
     }
 
     Dashboard(int width, int height) {

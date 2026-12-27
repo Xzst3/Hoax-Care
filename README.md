@@ -5,7 +5,7 @@
 <h1 align="center">Hoax Care</h1>
 <p align="center">给老车机、电视和手机的轻量清理工具</p>
 <p align="center">
-  <a href="https://github.com/Xzst3/Hoax-Care/releases/download/v1.0.1/Hoax-Care-v1.0.1.apk"><strong>下载 v1.0.1 APK</strong></a>
+  <a href="https://github.com/Xzst3/Hoax-Care/releases/download/v1.0.2/Hoax-Care-v1.0.2.apk"><strong>下载 v1.0.2 APK</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/Xzst3/Hoax-Care/releases/latest">最新版本</a>
   &nbsp; · &nbsp; <a href="#电视遥控器">遥控器操作</a>
   &nbsp; · &nbsp; <a href="#扫描范围">扫描范围</a>
@@ -13,7 +13,7 @@
 
 Hoax Care 把后台任务、垃圾扫描和应用管理放在同一个界面。可以查看哪些应用在占用内存、哪些旧缓存能清理，也可以直接查看每个应用的版本号和受保护的原因。
 
-- **Android 4.3 和 4.4.4**　最低 API 18，目标 API 19。横屏、竖屏和电视共用同一个 APK。
+- **最低支持 Android 4.3**（API 18），目标 Android 4.4（API 19），适用于 4.4.4 设备。横屏、竖屏和电视共用同一个 APK。
 - **离线使用**　无需 Root，没有联网权限、常驻服务或定时任务。
 - **独立安装**　可与 [NiSA 车机桌面及 Hoax 播放页](https://github.com/Xzst3/NiSA-Launcher) 搭配，也可单独使用。
 
@@ -54,7 +54,9 @@ Hoax 播放页负责显示歌曲及发送播放控制命令，可以像其他普
 
 ## Poweramp 为什么会显示保护
 
-音乐和导航默认受保护。点「后台任务 → Poweramp → 管理 → 解除保护」，解除后会参与一键清理，也可以在允许回收时左右滑动结束。也可在「应用管理」中长按 Poweramp 调整。之后要恢复保护，再次长按选择「加入保护」。
+音乐和导航默认受保护。v1.0.2 保留音乐应用类别和名称识别，文件管理器能打开 MP3 文件这一点不再触发媒体保护。ES 文件管理器仍遵循关键服务、进程状态和手动保护规则。
+
+点「后台任务 → Poweramp → 管理 → 解除保护」，解除后会参与一键清理，也可以在允许回收时左右滑动结束。也可在「应用管理」中长按 Poweramp 调整。之后要恢复保护，再次长按选择「加入保护」。
 
 已解锁的音乐应用在系统没有播放音乐、应用空闲或仅运行可识别的后台媒体服务时，可尝试回收。支持 Poweramp 的耳机监听服务 `com.maxmpz.audioplayer.player.HeadsetMicroService`。滑动和一键清理都会重新读取当前状态，正在播放、前台服务、服务被其他客户端绑定或无法确认播放状态时跳过。Android 4.x 的音乐活动信号覆盖所有播放器，其他应用播放音乐也可能触发保护。
 
@@ -96,7 +98,7 @@ Windows 上使用 JDK 17、Android SDK Platform 19 和 Build Tools 30.0.3。将 
 
 可选安装 Platform 18，或设置 `ANDROID_18_JAR` 指向对应的 `android.jar`。构建时会额外检查 Android 4.3 的资源链接及 Java 编译。需要使用本地环境脚本时，显式设置 `HOAX_CARE_ENV` 为可信脚本的路径。
 
-脚本会运行清理规则、任务保护、横竖屏布局及遥控器导航测试，生成 `build\Hoax-Care-v1.0.1-debug.apk` 并检查签名和对齐。首次本地构建会生成项目专用的 `debug.keystore`。自己编译的包与 GitHub 发布包签名不同，不能直接互相覆盖。请自行保管密钥。
+脚本会运行清理规则、任务保护、横竖屏布局及遥控器导航测试，生成 `build\Hoax-Care-v1.0.2-debug.apk` 并检查签名和对齐。首次本地构建会生成项目专用的 `debug.keystore`。自己编译的包与 GitHub 发布包签名不同，不能直接互相覆盖。请自行保管密钥。
 
 维护者使用已有项目签名运行 `build.cmd -Release` 生成发布包。发布构建在本地签名文件缺失时会停止。
 

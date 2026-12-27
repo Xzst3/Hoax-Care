@@ -9,19 +9,24 @@ public final class RemoteChecks {
         checks++;
     }
     public static void main(String[] args) {
-        for(int[] screen:new int[][]{{480,272},{640,480},{720,480},{800,480},{960,540},
+        for(int[] screen:new int[][]{{320,180},{360,216},{400,225},{480,272},{640,480},{720,480},{800,480},{960,540},
                 {1024,768},{1280,720},{1366,768},{1920,1080},{3840,2160}}){
             int w=screen[0],h=screen[1];
             check(Dashboard.viewingScale(false,w,h)==1);
             float scale=Dashboard.viewingScale(true,w,h);
             w=Math.round(w/scale);h=Math.round(h/scale);
-            w-=2*Math.max(0,Math.min(w/27,(w-360)/2));
-            h-=2*Math.max(0,Math.min(h/23,(h-264)/2));
+            check(scale>0 && w>=400 && h>=294);
+            int safe=Dashboard.safeX(w);
+            check(safe>=w/20 && safe<=w/20+1);
+            w-=2*safe;
+            h-=2*Dashboard.safeY(h);
             Dashboard layout=new Dashboard(w,h);
             int rows=h-layout.headerHeight-layout.inset-(layout.compact?22:33)-
                     layout.tabsHeight-layout.hintHeight-layout.actionsHeight;
             check(rows>=50 && layout.landscape);
-            check(w-3*layout.inset-layout.railWidth-16>=240);
+            check(w-3*layout.inset-layout.railWidth-16>=210);
+            check(2*safe+w<=Math.round(screen[0]/scale));
+            check(layout.inset+safe>=Math.round((w+2*safe)*.05f));
         }
         for(boolean wide:new boolean[]{false,true})for(int tab=0;tab<3;tab++)
         for(int count:new int[]{0,1,2,48})for(boolean selection:new boolean[]{false,true}){

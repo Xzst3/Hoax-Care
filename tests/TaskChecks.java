@@ -32,6 +32,17 @@ public final class TaskChecks {
         check(Policy.role(companion,true,false,false)==Policy.Role.ESSENTIAL);
         check(Policy.role("io.github.ybshayu.ns NiSA桌面",true,false,false)==Policy.Role.ESSENTIAL);
         check(Policy.role("org.example.files 文件管理器",true,true,false)==Policy.Role.ESSENTIAL);
+        for (String es:new String[]{"com.estrongs.android.pop ES文件浏览器",
+                "com.estrongs.android.pop.tv ES文件管理器", "com.estrongs.android.pop.pro ES File Explorer",
+                "com.estrongs.android.pop_pro ES File Explorer Pro"}) {
+            Policy.Role fileRole=Policy.role(es,false,true,false);
+            check(fileRole==Policy.Role.NORMAL);
+            check(Policy.role(es,true,true,false)==Policy.Role.ESSENTIAL);
+            check(!new Policy.Task(fileRole,true,false,false,false,false,400).quick);
+            check(!new Policy.Task(fileRole,false,false,false,true,false,300).quick);
+            check(!new Policy.Task(fileRole,false,false,false,false,true,100).quick);
+        }
+        check(Policy.role("com.estrongs.android.music ES播放器",false,true,false)==Policy.Role.MUSIC);
         check(Policy.role("cn.hoax.notes Hoax Notes",false,false,false)==Policy.Role.NORMAL);
         check(Policy.role("cn.hoax.music Hoax Music",false,true,false)==Policy.Role.MUSIC);
         Policy.Task companionIdle=new Policy.Task(display,false,false,false,false,false,400);
